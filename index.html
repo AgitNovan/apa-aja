@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Al-Qur'an per Juz</title>
+<style>
+body{font:16px system-ui;margin:0;background:#fafaf5;color:#222}
+nav{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:4px;padding:8px;background:#fff;box-shadow:0 1px 4px #0003}
+nav button{border:0;border-radius:6px;padding:6px 9px;cursor:pointer;color:#fff}
+main{max-width:760px;margin:auto;padding:12px}
+h2{text-align:center;padding:8px;border-radius:8px;color:#fff}
+.a{font:28px/2.2 Amiri,"Traditional Arabic",serif;text-align:right}
+.t{color:#555;margin:0 0 14px}
+</style>
+<nav id=n></nav><main id=m>Pilih juz…</main>
+<script>
+const n=document.getElementById('n'),m=document.getElementById('m'),c=j=>`hsl(${j*12},55%,38%)`;
+for(let j=1;j<=30;j++)n.innerHTML+=`<button style="background:${c(j)}" onclick=L(${j})>${j}</button>`;
+async function L(j){m.textContent='Memuat…';
+try{const f=e=>fetch(`https://api.alquran.cloud/v1/juz/${j}/${e}`).then(r=>r.json()).then(r=>r.data.ayahs);
+const[a,t]=await Promise.all([f('quran-uthmani'),f('id.indonesian')]);
+m.innerHTML=`<h2 style="background:${c(j)}">Juz ${j}</h2>`+a.map((x,i)=>(x.numberInSurah==1?`<h3>${x.surah.name} — ${x.surah.englishName}</h3>`:'')+`<div class=a>${x.text} ﴿${x.numberInSurah}﴾</div><p class=t>${t[i].text}</p>`).join('');
+scrollTo(0,0);location.hash=j}catch{m.textContent='Gagal memuat. Periksa koneksi internet.'}}
+L(+location.hash.slice(1)||1)
+</script>
